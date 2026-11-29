@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IFeelYou
 
-## Getting Started
+פלטפורמה שמחברת בין אנשים שזקוקים לתמיכה רגשית לבין מטפלים מתנדבים (NLP, CBT ועוד), לפגישות אונליין של 45 דקות, בחינם כל עוד מגיעים או מבטלים בזמן.
 
-First, run the development server:
+**Stack:** Next.js 15 (App Router, TypeScript, Tailwind v4) + Supabase (Postgres, Auth עם קוד חד-פעמי במייל, RLS).
+
+## הרצה מקומית
 
 ```bash
+npm install
+npx supabase start          # דורש Docker
+cp .env.example .env.local  # ומלאים את המפתחות מ-`npx supabase status`
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+חשבונות בדיקה מקומיים (רק בסביבה המקומית, מתוך `supabase/seed.sql`): `admin@ifeelyou.test`, `client@ifeelyou.test`, ו-6 מטפלים (`ronit@`, `eran@`, `noa@`, `pini@`, `orna@`, `oren@` ב-`ifeelyou.test`). הכניסה היא עם קוד במייל; המיילים המקומיים מגיעים ל-Mailpit בכתובת http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## בדיקות
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `psql "$DB_URL" -f supabase/tests/rules_test.sql` בודק קביעה כפולה, ביטול מאוחר, אי-הגעה, חסימה והרשאות.
+- `node scripts/e2e-flow.js` מריץ את כל המסלול בדפדפן (צריך את השרת על פורט 3000) ושומר צילומי מסך ב-`screens/`.
 
-## Learn More
+## מבנה
 
-To learn more about Next.js, take a look at the following resources:
+| תיקייה | מה יש בה |
+| --- | --- |
+| `supabase/migrations` | טבלאות, הרשאות RLS, ופונקציות: חישוב מועדים פנויים, התאמה, קביעה, ביטול, סימון הגעה, חסימה |
+| `src/app` | אתר ציבורי, `/start` (שאלון והתאמה), `/me` (מטופל), `/therapist`, `/admin` |
+| `src/components` | רכיבים משותפים, כולל פס קווי החירום |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## כללים עסקיים (ניתנים לשינוי בטבלת `settings`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- פגישה 45 דקות, מועדים כל שעה בתוך שעות הזמינות של המטפל, בין 12 שעות ל-21 ימים קדימה.
+- ביטול חינם עד 12 שעות לפני. ביטול מאוחר או אי-הגעה = אירוע; 2 אירועים ב-90 יום חוסמים קביעה ל-30 יום.
+- מטופל יכול להחזיק פגישה עתידית אחת שקבע בעצמו. פגישות המשך נקבעות על ידי המטפל.
+- התאמה: מטפלים פעילים בנושא שנבחר, עם מועד פנוי ב-14 יום, מדורגים לפי שיטה ומגדר מועדפים, שעות נוחות, מועד קרוב ועומס.
 
-## Deploy on Vercel
+## עוד לא בנוי
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- שליחת מיילים (אישור קביעה, תזכורת 24 ושעתיים לפני, הודעה למי שבתור) דרך ספק כמו Resend ו-cron.
+- העלאת תמונות מטפלים (כרגע קישור לתמונה).
+- פיקדון בכרטיס אשראי (שלב 2).

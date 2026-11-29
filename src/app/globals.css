@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #1d2a2e;
+  --color-muted: #5a686c;
+  --color-line: #e4e6e1;
+  --color-accent: #0e6b6b;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e6f1f0;
+  --color-danger: #b4372f;
+  --color-danger-soft: #fbeceb;
+  --color-warn-soft: #fdf5e4;
+  --font-sans: var(--font-heebo), system-ui, sans-serif;
+  --radius-card: 12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--color-bg); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility container-page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6; }
+@utility card { @apply rounded-(--radius-card) border border-line bg-surface; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none; }
+@utility btn-primary { @apply btn bg-accent text-accent-ink hover:bg-[#0b5858]; }
+@utility btn-secondary { @apply btn border border-line bg-surface text-ink hover:bg-[#f2f3ef]; }
+@utility btn-ghost { @apply btn px-3 text-muted hover:text-ink; }
+@utility btn-danger { @apply btn border border-line bg-surface text-danger hover:bg-danger-soft; }
+@utility field { @apply block w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-[#9aa5a8] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-ink; }
+@utility chip { @apply inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-0.5 text-[13px] text-muted; }
+@utility h1 { @apply text-3xl font-semibold tracking-tight sm:text-4xl; }
+@utility h2 { @apply text-xl font-semibold sm:text-2xl; }
+@utility muted { @apply text-muted; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

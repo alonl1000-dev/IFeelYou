@@ -34,7 +34,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     <div className="container-page max-w-3xl space-y-10 py-12">
       <div>
         <h1 className="h1">שלום {profile.full_name.split(" ")[0] || ""}</h1>
-        {sp.booked && <p className="mt-3 rounded-lg bg-accent-soft p-3 text-[15px]">הפגישה נקבעה. הקישור לפגישה מופיע כאן, ויהיה זמין גם ביום הפגישה.</p>}
+        {sp.booked && <p className="mt-3 rounded-lg bg-accent-soft p-3 text-[15px]">הפגישה נקבעה. שלחנו לך אישור במייל, ותקבל/י תזכורת לפני הפגישה.</p>}
         {sp.has_upcoming && <p className="mt-3 rounded-lg bg-warn-soft p-3 text-[15px]">כבר יש לך פגישה שנקבעה. אפשר לקבוע פגישה חדשה אחריה, או לבטל אותה ולבחור מועד אחר.</p>}
       </div>
 

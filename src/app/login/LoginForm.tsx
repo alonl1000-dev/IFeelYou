@@ -16,7 +16,10 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
     setBusy(false);
     if (error) setError("לא הצלחנו לשלוח קוד. בדקו את כתובת המייל ונסו שוב.");
     else setStep("code");
@@ -45,11 +48,11 @@ export function LoginForm({ next }: { next: string }) {
         <input id="email" type="email" required autoComplete="email" dir="ltr" className="field text-right" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <button className="btn-primary w-full" disabled={busy}>{busy ? "שולח..." : "שלחו לי קוד"}</button>
+      <button className="btn-primary w-full" disabled={busy}>{busy ? "שולח..." : "שלחו לי קישור כניסה"}</button>
     </form>
   ) : (
     <form onSubmit={verify} className="mt-8 space-y-4">
-      <p className="text-[15px]">שלחנו קוד ל-<span dir="ltr">{email}</span>.</p>
+      <p className="text-[15px]">שלחנו מייל ל-<span dir="ltr">{email}</span>. אפשר ללחוץ על הקישור שבמייל (באותו דפדפן), או להקליד כאן את הקוד אם הופיע במייל.</p>
       <div>
         <label htmlFor="code" className="label">הקוד מהמייל</label>
         <input id="code" inputMode="numeric" autoComplete="one-time-code" required dir="ltr" className="field text-center text-xl tracking-[0.4em]" maxLength={10} value={code} onChange={(e) => setCode(e.target.value)} autoFocus />

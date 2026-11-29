@@ -21,7 +21,7 @@ async function login(page, email) {
   await page.goto(BASE + '/login');
   await page.fill('#email', email);
   const t0 = Date.now();
-  await page.click('button:has-text("שלחו לי קוד")');
+  await page.click('button:has-text("שלחו לי קישור כניסה")');
   const c = await code(email, t0);
   await page.fill('#code', c);
   await page.click('button:has-text("כניסה")');

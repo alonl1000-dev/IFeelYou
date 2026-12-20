@@ -1,0 +1,86 @@
+{
+  "name": "TherapistApplication",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "method_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "other_method_text": {
+      "type": "string"
+    },
+    "years_experience": {
+      "type": "number"
+    },
+    "certificate_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hours_per_week": {
+      "type": "number"
+    },
+    "motivation": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red"
+      ],
+      "default": "new"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "full_name",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "Settings",
+  "type": "object",
+  "properties": {
+    "cancel_window_hours": {
+      "type": "number",
+      "default": 12
+    },
+    "min_lead_hours": {
+      "type": "number",
+      "default": 12
+    },
+    "max_days_ahead": {
+      "type": "number",
+      "default": 21
+    },
+    "session_minutes": {
+      "type": "number",
+      "default": 45
+    },
+    "buffer_minutes": {
+      "type": "number",
+      "default": 15
+    },
+    "match_window_days": {
+      "type": "number",
+      "default": 14
+    },
+    "block_days": {
+      "type": "number",
+      "default": 30
+    },
+    "record_expiry_days": {
+      "type": "number",
+      "default": 90
+    },
+    "current_terms_version": {
+      "type": "string",
+      "default": "1.0"
+    },
+    "emergency_lines": {
+      "type": "string"
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* IFeelYou design tokens (HSL channels) */
+    --background: 42 24% 92%;          /* #EFECE5 */
+    --foreground: 196 19% 15%;         /* #1F2A2E */
+    --surface: 0 0% 100%;              /* #FFFFFF */
+    --card: 0 0% 100%;
+    --card-foreground: 196 19% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 196 19% 15%;
+    --primary: 192 35% 32%;            /* #35636F */
+    --primary-hover: 193 36% 26%;      /* #2A4F59 */
+    --primary-soft: 173 20% 91%;       /* #E4EDEC */
+    --primary-foreground: 0 0% 100%;
+    --sage: 166 13% 62%;               /* #91ABA5 */
+    --sand: 35 39% 85%;                /* #E8DCCB */
+    --secondary: 173 20% 91%;
+    --secondary-foreground: 192 35% 32%;
+    --muted: 40 18% 88%;
+    --muted-foreground: 204 10% 38%;   /* #57636B */
+    --accent: 173 20% 91%;
+    --accent-foreground: 192 35% 32%;
+    --destructive: 3 71% 41%;          /* #B3261E */
+    --destructive-foreground: 0 0% 100%;
+    --success: 145 46% 34%;            /* #2E7D4F */
+    --warning: 39 100% 27%;            /* #8A5A00 */
+    --emergency: 197 20% 21%;          /* #2B3A40 */
+    --border: 40 18% 84%;              /* #DDD8CE */
+    --input: 201 6% 52%;               /* #7D868B */
+    --ring: 192 35% 32%;
+    --chart-1: 192 35% 32%;
+    --chart-2: 166 13% 62%;
+    --chart-3: 35 39% 70%;
+    --chart-4: 145 46% 34%;
+    --chart-5: 39 100% 27%;
+    --radius: 0.75rem;
+    --font-heading: "Heebo", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Heebo", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Heebo", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 196 19% 15%;
+    --sidebar-primary: 192 35% 32%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 173 20% 91%;
+    --sidebar-accent-foreground: 192 35% 32%;
+    --sidebar-border: 40 18% 84%;
+    --sidebar-ring: 192 35% 32%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  @media (min-width: 768px) {
+    body { font-size: 18px; }
+  }
+
+  /* Lucide icons: 1.5px stroke */
+  svg.lucide { stroke-width: 1.5; }
+
+  /* Section rhythm: 48px mobile, 64px desktop */
+  .section-y { padding-top: 48px; padding-bottom: 48px; }
+  @media (min-width: 768px) { .section-y { padding-top: 64px; padding-bottom: 64px; } }
+
+  *:focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .text-page-title { @apply font-semibold; font-size: 28px; line-height: 40px; }
+  .text-section-title { @apply font-semibold; font-size: 22px; line-height: 28px; }
+  .text-card-title { @apply font-semibold; font-size: 18px; line-height: 1.4; }
+  .text-small { font-size: 14px; line-height: 1.5; }
+  .prose-width { max-width: 65ch; }
+
+  @media (min-width: 768px) {
+    .text-page-title { font-size: 40px; line-height: 1.25; }
+    .text-section-title { font-size: 28px; line-height: 1.3; }
+    .text-card-title { font-size: 20px; }
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-primary px-6 font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover disabled:opacity-60;
+    min-height: 48px;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-primary bg-surface px-5 font-semibold text-primary transition-colors duration-150 ease-out hover:bg-primary-soft disabled:opacity-60;
+    min-height: 44px;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline;
+    min-height: 44px;
+  }
+}

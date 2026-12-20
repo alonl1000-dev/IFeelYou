@@ -1,0 +1,47 @@
+{
+  "name": "PodcastEpisodes",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "episode_label": {
+      "type": "string"
+    },
+    "media_url": {
+      "type": "string",
+      "description": "\u05e7\u05d9\u05e9\u05d5\u05e8 YouTube \u05d0\u05d5 \u05e7\u05d5\u05d1\u05e5 \u05d0\u05d5\u05d3\u05d9\u05d5/\u05d5\u05d9\u05d3\u05d0\u05d5 \u05e9\u05d4\u05d5\u05e2\u05dc\u05d4"
+    },
+    "thumbnail_url": {
+      "type": "string"
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

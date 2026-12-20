@@ -1,42 +1,37 @@
 # IFeelYou
 
-פלטפורמה שמחברת בין אנשים שזקוקים לתמיכה רגשית לבין מטפלים מתנדבים (NLP, CBT ועוד), לפגישות אונליין של 45 דקות, בחינם כל עוד מגיעים או מבטלים בזמן.
+Free online emotional-support sessions with volunteer therapists (Hebrew, RTL).
+This is the app that ran on Base44 (https://ifeelyou.site), ported to run on **Vercel + Supabase**.
 
-**Stack:** Next.js 15 (App Router, TypeScript, Tailwind v4) + Supabase (Postgres, Auth עם קוד חד-פעמי במייל, RLS).
+Stack: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript, file routes, server functions), built with Vite + Nitro for Vercel. Data, sign-in and files are in Supabase.
 
-## הרצה מקומית
+## How the Base44 parts were replaced
+
+| Base44 | Here |
+| --- | --- |
+| Entities (`base44/entities/*.jsonc`) | One Postgres table `entity_records (entity, id, data jsonb)`, see `supabase/migrations/`. `src/lib/b44/db.server.js` gives the same `entities.X.filter/list/get/create/update/delete/...` API. |
+| Auth (Google sign-in) | Supabase Auth with Google. The browser sends the access token; `src/lib/b44/auth.server.js` turns it into the `User` record. Emails in `ADMIN_EMAILS` become admin on first login. |
+| `Core.SendEmail` + `base44/emails/*.mjml` | SMTP via nodemailer, templates compiled by `node scripts/gen-emails.mjs`. |
+| File uploads | Supabase Storage buckets `public-files` and `private-files`. |
+| Secrets | Environment variables, see `.env.example`. |
+| Workflow "SessionAutomation" (every 15 min) | Supabase pg_cron calls `/api/cron/tick`, see `supabase/cron.sql`. |
+| Workflow "AssignRoleOnFirstLogin" | `ADMIN_EMAILS` in `auth.server.js`. |
+
+The application code under `src/routes`, `src/components` and `src/lib` is the Base44 code, with only these adapters changed.
+
+## Run locally
 
 ```bash
-npm install
-npx supabase start          # דורש Docker
-cp .env.example .env.local  # ומלאים את המפתחות מ-`npx supabase status`
+npm ci
+npx supabase@2 start          # local Postgres/Auth/Storage (needs Docker); runs migrations + seed
+cp .env.example .env.local    # fill in the local URL and keys that `supabase start` printed
 npm run dev
 ```
 
-חשבונות בדיקה מקומיים (רק בסביבה המקומית, מתוך `supabase/seed.sql`): `admin@ifeelyou.test`, `client@ifeelyou.test`, ו-6 מטפלים (`ronit@`, `eran@`, `noa@`, `pini@`, `orna@`, `oren@` ב-`ifeelyou.test`). הכניסה היא עם קוד במייל; המיילים המקומיים מגיעים ל-Mailpit בכתובת http://127.0.0.1:54324.
+## Deploy
 
-## בדיקות
+1. In the Supabase project: run `supabase/migrations/*.sql`, then `supabase/seed.sql` in the SQL editor. Enable the Google provider under Authentication, and add `<SITE_URL>/auth/callback` to the redirect URLs.
+2. In Vercel: framework preset "Other" is fine (Nitro detects Vercel), build `npm run build`. Set the variables from `.env.example`.
+3. Run `supabase/cron.sql` (with your site URL and `CRON_SECRET`) for reminders.
 
-- `psql "$DB_URL" -f supabase/tests/rules_test.sql` בודק קביעה כפולה, ביטול מאוחר, אי-הגעה, חסימה והרשאות.
-- `node scripts/e2e-flow.js` מריץ את כל המסלול בדפדפן (צריך את השרת על פורט 3000) ושומר צילומי מסך ב-`screens/`.
-
-## מבנה
-
-| תיקייה | מה יש בה |
-| --- | --- |
-| `supabase/migrations` | טבלאות, הרשאות RLS, ופונקציות: חישוב מועדים פנויים, התאמה, קביעה, ביטול, סימון הגעה, חסימה |
-| `src/app` | אתר ציבורי, `/start` (שאלון והתאמה), `/me` (מטופל), `/therapist`, `/admin` |
-| `src/components` | רכיבים משותפים, כולל פס קווי החירום |
-
-## כללים עסקיים (ניתנים לשינוי בטבלת `settings`)
-
-- פגישה 45 דקות, מועדים כל שעה בתוך שעות הזמינות של המטפל, בין 12 שעות ל-21 ימים קדימה.
-- ביטול חינם עד 12 שעות לפני. ביטול מאוחר או אי-הגעה = אירוע; 2 אירועים ב-90 יום חוסמים קביעה ל-30 יום.
-- מטופל יכול להחזיק פגישה עתידית אחת שקבע בעצמו. פגישות המשך נקבעות על ידי המטפל.
-- התאמה: מטפלים פעילים בנושא שנבחר, עם מועד פנוי ב-14 יום, מדורגים לפי שיטה ומגדר מועדפים, שעות נוחות, מועד קרוב ועומס.
-
-## עוד לא בנוי
-
-- הגדרת ספק מיילים (Resend) ותזמון קריאה ל-`/api/cron/send-emails` כל 10 דקות בסביבת הייצור.
-- העלאת תמונות מטפלים (כרגע קישור לתמונה).
-- פיקדון בכרטיס אשראי (שלב 2).
+If you change `base44/entities` or `base44/emails`, run `node scripts/gen-schemas.mjs` / `node scripts/gen-emails.mjs`.

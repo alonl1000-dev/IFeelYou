@@ -1,80 +1,25 @@
--- Local development seed. Test accounts only exist in the local stack.
--- All local test accounts use the password: ifeelyou-local-test
--- (login in the app itself is passwordless via email code; the password is only for scripts/tests)
-
-insert into public.methods (slug, name, description) values
-  ('nlp', 'NLP', 'תכנות נוירו-לשוני: עבודה ממוקדת על דפוסי חשיבה, התנהגות ורגש.'),
-  ('cbt', 'CBT', 'טיפול קוגניטיבי-התנהגותי: זיהוי מחשבות שמגבילות אותך ותרגול דרכים חדשות.'),
-  ('focusing', 'התמקדות', 'הקשבה לתחושות בגוף כדי להבין מה באמת מטריד.'),
-  ('mindfulness', 'מיינדפולנס', 'תרגול קשב ונשימה להפחתת לחץ ושיפור ויסות רגשי.');
-
-insert into public.topics (slug, name, description, sort) values
-  ('talk', 'רק רוצה לדבר', 'מרגישים לבד ואין עם מי לשתף במה שעובר עליכם.', 1),
-  ('stress', 'לחץ וחרדה', 'מחשבות שלא עוזבות, מתח בגוף, קושי להירגע.', 2),
-  ('sleep', 'בעיות שינה', 'קושי להירדם, יקיצות בלילה, מחשבות לפני השינה.', 3),
-  ('fears', 'פחדים', 'פחדים שהתעוררו בעקבות המלחמה או אירוע קשה.', 4),
-  ('emotions', 'התפרצויות רגשיות', 'כעס, עצבנות, מצבי רוח שמשתנים מהר.', 5),
-  ('change', 'שינוי בחיים', 'מרגישים תקועים ורוצים לזוז קדימה.', 6),
-  ('other', 'משהו אחר', 'קושי או אתגר אחר שתרצו להתייעץ עליו.', 7);
-
--- auth users (local only)
-create or replace function pg_temp.mk_user(p_email text, p_name text) returns uuid language plpgsql as $$
-declare uid uuid := gen_random_uuid();
-begin
-  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-    confirmation_token, recovery_token, email_change_token_new, email_change)
-  values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', p_email,
-    crypt('ifeelyou-local-test', gen_salt('bf')), now(),
-    '{"provider":"email","providers":["email"]}', json_build_object('full_name', p_name), now(), now(), '', '', '', '');
-  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-  values (gen_random_uuid(), uid, uid::text, json_build_object('sub', uid::text, 'email', p_email), 'email', now(), now(), now());
-  return uid;
-end $$;
-
-do $$
-declare
-  a uuid; c uuid; t uuid;
-  rec record;
-begin
-  a := pg_temp.mk_user('admin@ifeelyou.test', 'מנהל המערכת');
-  update public.profiles set role = 'admin', phone = '050-0000000', is_adult_confirmed = true, accepted_terms_at = now() where id = a;
-
-  c := pg_temp.mk_user('client@ifeelyou.test', 'דנה כהן');
-  update public.profiles set phone = '052-1234567', is_adult_confirmed = true, accepted_terms_at = now() where id = c;
-
-  for rec in select * from (values
-    ('ronit@ifeelyou.test', 'רונית שמאי', 'יועצת NLP, מאסטר', 'female'::public.gender, array['nlp'], array['stress','emotions','change','talk'], 12, 'עובדת עם אנשים שמרגישים שהמחשבות מנהלות אותם. בפגישה נגדיר יחד מטרה אחת קטנה ונצא עם כלי אחד לתרגול.'),
-    ('eran@ifeelyou.test', 'ערן לוי', 'יועץ NLP ומדריך מיינדפולנס', 'male'::public.gender, array['nlp','mindfulness'], array['stress','sleep','fears'], 9, 'מלמד טכניקות נשימה וקשב שעוזרות להירגע ולהירדם. מתאים במיוחד למי שהגוף שלו לא יורד מכוננות.'),
-    ('noa@ifeelyou.test', 'נעה רוזנטל', 'מטפלת CBT', 'female'::public.gender, array['cbt'], array['stress','fears','sleep','other'], 7, 'עבודה מעשית ומובנית: מזהים את המחשבה שמפעילה את הפחד ובונים צעד אחר צעד דרך להתמודד.'),
-    ('pini@ifeelyou.test', 'פיני כהן', 'יועץ בשיטת התמקדות', 'male'::public.gender, array['focusing'], array['talk','emotions','other'], 15, 'מקום שקט להקשיב למה שקורה בפנים, בלי לחץ להגיע לתשובה מהירה.'),
-    ('orna@ifeelyou.test', 'אורנה גל', 'יועצת NLP, מאסטר', 'female'::public.gender, array['nlp','cbt'], array['change','talk','emotions'], 10, 'מלווה אנשים שרוצים לעשות שינוי ולא יודעים מאיפה להתחיל.'),
-    ('oren@ifeelyou.test', 'אורן בן צור', 'יועץ NLP, מאסטר', 'male'::public.gender, array['nlp'], array['fears','stress'], 6, 'מתמחה בעבודה עם פחדים ותגובות לחץ אחרי אירועים קשים.')
-  ) as x(email, name, title, gender, methods, topics, years, bio) loop
-    t := pg_temp.mk_user(rec.email, rec.name);
-    update public.profiles set role = 'therapist', phone = '054-0000000', is_adult_confirmed = true, accepted_terms_at = now() where id = t;
-    insert into public.therapists (id, display_name, title, bio, gender, status, max_weekly, years_experience)
-    values (t, rec.name, rec.title, rec.bio, rec.gender, 'active', 4, rec.years);
-    insert into public.therapist_private (therapist_id, meeting_link, credentials)
-    values (t, 'https://zoom.us/j/0000000000', 'תעודה מוסמכת');
-    insert into public.therapist_methods select t, id from public.methods where slug = any (rec.methods);
-    insert into public.therapist_topics select t, id from public.topics where slug = any (rec.topics);
-    -- two evenings a week, varied by therapist
-    insert into public.availability_rules (therapist_id, weekday, start_time, end_time)
-    values (t, (rec.years % 5), '18:00', '21:00'), (t, ((rec.years + 2) % 5), '09:00', '12:00');
-  end loop;
-
-  -- one pending application
-  insert into public.therapist_applications (full_name, email, phone, methods, years_experience, credentials, weekly_hours, motivation, agreed_code_of_conduct)
-  values ('יעל אלון', 'yael@example.com', '053-1111111', 'NLP, CBT', 5, 'מאסטר NLP, הסמכת CBT', 3, 'רוצה לתרום מהידע שלי לאנשים שזקוקים לזה.', true);
-end $$;
-
-insert into public.content_items (kind, title, body, url, sort) values
-  ('faq', 'האם זה באמת בחינם?', 'כן. הפגישות בחינם, כל עוד מגיעים לפגישה שנקבעה או מבטלים עד 12 שעות לפני. המטפלים מתנדבים, ומקום שלא מבוטל בזמן הוא מקום שמישהו אחר לא קיבל.', null, 1),
-  ('faq', 'מה קורה אם לא הגעתי?', 'פעם ראשונה נשלחת תזכורת בלבד. בפעם השנייה בתוך 90 יום, אי אפשר לקבוע פגישה חדשה במשך 30 יום.', null, 2),
-  ('faq', 'איך נראית פגישה?', 'פגישה אחת על אחת בווידאו, 45 דקות. הקישור מופיע באזור האישי ונשלח במייל.', null, 3),
-  ('faq', 'למי השירות מתאים?', 'לבני 18 ומעלה שמתמודדים עם לחץ, פחדים, בעיות שינה, רגשות שקשה לווסת או רצון לשינוי. השירות אינו טיפול רפואי או פסיכיאטרי ואינו מתאים למצבי חירום.', null, 4),
-  ('faq', 'מה עם הפרטיות שלי?', 'המטפל רואה רק את השם הפרטי שלך ואת מה שכתבת בשאלון. אפשר למחוק את החשבון ואת כל המידע בכל רגע מהאזור האישי.', null, 5),
-  ('faq', 'אפשר להמשיך לפגישות נוספות?', 'כן. אם המטפל ואת או אתה רוצים להמשיך, המטפל קובע את הפגישה הבאה ישירות מהמערכת.', null, 6),
-  ('podcast', 'איך נולד מיזם IFeelYou בזמן המלחמה', 'שיחה עם המנטור והמרצה ל-NLP אביטל דמתי.', 'https://www.youtube.com/', 1),
-  ('podcast', 'אמונות מגבילות: איך מזהים ומשחררים', 'פרק על הדרכים שבהן אמונות ישנות מעצבות את התגובות שלנו היום.', 'https://open.spotify.com/', 2);
+-- Starting content copied from the live Base44 site (topics, methods, FAQ, legal pages, podcast, settings).
+-- Safe to run again: existing records are left as they are.
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8553', '{"name": "רק רוצה לדבר", "description": "אם אתה מרגיש בודד רגשית או חברתית, ואין לך את מי לשתף במה שעובר עליך.", "sort_order": 1, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8554', '{"name": "לחץ נפשי", "description": "אם המחשבות לא עוזבות אותך, מטרידות ומעיקות ויוצרות לך כאבים בחזה, כאבי בטן, כאבי ראש ומצבי רוח ירוד.", "sort_order": 2, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8555', '{"name": "בעיות שינה", "description": "מתקשים להירדם? היועצים שלנו יכולים לעזור עם מחשבות מתמשכות וחרדה לילית.", "sort_order": 3, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8556', '{"name": "התמודדות עם פחדים", "description": "בעקבות המלחמה נוצרו בנו פחדים רבים, כגון: לצאת מהבית, להיות לבד, חוסר ביטחון בשל מראות שראינו.", "sort_order": 4, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8557', '{"name": "התפרצויות רגשיות", "description": "מרגישים תנודות במצבי הרוח, כעסים, עצבויות או כל הצפה רגשית אחרת.", "sort_order": 5, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8558', '{"name": "שינוי בחיים", "description": "מרגיש/ה תקוע/ה, רוצה שינוי אבל לא יודע/ת איך?", "sort_order": 6, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Topic', '6b0bfd5e2a4f9123a33e8559', '{"name": "אחר", "description": "אם יש קושי או אתגר שאתה חווה ואתה מרגיש צורך להתייעץ.", "sort_order": 7, "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Method', '6b0c02f255227fa315f2e8d7', '{"name": "CBT", "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Method', '6b0c02f255227fa315f2e8d6', '{"name": "NLP", "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Method', '6b0c02f255227fa315f2e8d8', '{"name": "התמקדות", "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Method', '6b0c02f255227fa315f2e8d9', '{"name": "מיינדפולנס", "is_active": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8da', '{"type": "faq", "title": "כמה זה עולה?", "body": "כלום. כל הפגישות חינמיות, והמטפלים מתנדבים.", "url": "", "sort_order": 1, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8de', '{"type": "legal", "title": "תנאי שימוש", "body": "אני מאשר באופן בלתי חוזר, כי אני מודע ומאשר שצורת הטיפול המוצעת לי, ואשר נעשית ללא מתן תמורה כלשהי מצדי, בין אם כספית או לא כספית, נערכת באמצעות אפליקציית ZOOM או כל אפליקציה הדומה לה במהותה. אני מבין, מודע ומאשר, כי השיחה עם המטפל, איננה מהווה תחליף לטיפול מקצועי, ככל שנדרש, ואני לוקח על עצמי את האחריות המלאה אודות השתתפותי במפגשים אלה, ולא תהיינה לי כל טענות מכל מין וסוג, בכלל זאת טענות כספיות או אחרות, בקשר עם המפגשים אותם אני מקיים עם המטפל מתוך רצוני המלא.\\n \\n אני מאשר, כי כל החלטה שמתקבלת כתוצאה ישירה או עקיפה ממפגשים או שיחות אלה, נעשית על אחריותי הבלעדית, ולא אוכל לטעון כנגד המטפל או כנגד ארגון IFeelYou כל טענה מכל מין וסוג בדבר נזקים שנגרמו לי או עתידים להיגרם לי מחמת קיום המפגשים או השיחות. אני מאשר שלא יהיו לי כל טענות או תביעות, בין אם כספיות או רפואיות או אחרות כנגד המטפל או ארגון IFeelYou, בקשר עם הפגישות, השיחות, ההמלצות או כל פעולה או המלצה או הכוונה או רעיון או סיוע שהובא לידיעתי באופן ישיר או בעקיפין במסגרת הטיפול. \\n \\n הנהלת האתר שומרת לעצמה את הזכות, לפי שיקול דעתה הבלעדי והמוחלט, לסרב למתן שירות, להפסיק שירות האתר ולא תהיה חייבת לנמק את החלטתה ולא תישא באחריות כלשהי כלפי המשתמש או כלפי צדדים שלישיים עקב סירוב למתן שירות או הפסקתו.\\n \\n אני מעל גיל 18. \\n \\n קראתי,הבנתי ואני מסכים. ", "url": "", "sort_order": 2, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8db', '{"type": "faq", "title": "מי המטפלים?", "body": "מטפלים מוסמכים בשיטות כמו NLP, CBT, התמקדות ומיינדפולנס, שכל אחד מהם עבר בדיקת תעודות.", "url": "", "sort_order": 3, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8df', '{"type": "legal", "title": "מדיניות ביטולים", "body": "", "url": "", "sort_order": 4, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8dc', '{"type": "faq", "title": "איך מתקיימת הפגישה?", "body": "אונליין ב-Google Meet, 45 דקות. הקישור נשלח בוואטסאפ ובמייל.", "url": "", "sort_order": 5, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8e0', '{"type": "legal", "title": "מדיניות פרטיות", "body": "אני מאשר באופן בלתי חוזר, כי אני מודע ומאשר שצורת הטיפול המוצעת לי, ואשר נעשית ללא מתן תמורה כלשהי מצדי, בין אם כספית או לא כספית, נערכת באמצעות אפליקציית ZOOM או כל אפליקציה הדומה לה במהותה. אני מבין, מודע ומאשר, כי השיחה עם המטפל, איננה מהווה תחליף לטיפול מקצועי, ככל שנדרש, ואני לוקח על עצמי את האחריות המלאה אודות השתתפותי במפגשים אלה, ולא תהיינה לי כל טענות מכל מין וסוג, בכלל זאת טענות כספיות או אחרות, בקשר עם המפגשים אותם אני מקיים עם המטפל מתוך רצוני המלא.\\n \\n אני מאשר, כי כל החלטה שמתקבלת כתוצאה ישירה או עקיפה ממפגשים או שיחות אלה, נעשית על אחריותי הבלעדית, ולא אוכל לטעון כנגד המטפל או כנגד ארגון IFeelYou כל טענה מכל מין וסוג בדבר נזקים שנגרמו לי או עתידים להיגרם לי מחמת קיום המפגשים או השיחות. אני מאשר שלא יהיו לי כל טענות או תביעות, בין אם כספיות או רפואיות או אחרות כנגד המטפל או ארגון IFeelYou, בקשר עם הפגישות, השיחות, ההמלצות או כל פעולה או המלצה או הכוונה או רעיון או סיוע שהובא לידיעתי באופן ישיר או בעקיפין במסגרת הטיפול. \\n \\n הנהלת האתר שומרת לעצמה את הזכות, לפי שיקול דעתה הבלעדי והמוחלט, לסרב למתן שירות, להפסיק שירות האתר ולא תהיה חייבת לנמק את החלטתה ולא תישא באחריות כלשהי כלפי המשתמש או כלפי צדדים שלישיים עקב סירוב למתן שירות או הפסקתו.\\n \\n אני מעל גיל 18. \\n \\n קראתי,הבנתי ואני מסכים. ", "url": "", "sort_order": 6, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8dd', '{"type": "faq", "title": "אפשר לבטל?", "body": "כן. אפשר לבטל עד 12 שעות לפני הפגישה, כדי שהמטפל יוכל לתת את הזמן למישהו אחר.", "url": "", "sort_order": 7, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('ContentItem', '6b0c02f255227fa315f2e8e1', '{"type": "legal", "title": "הצהרת נגישות", "body": "אתר IFeelYou (כתובת: https://ifeelyou.site) הוא מיזם התנדבותי וחברתי המעניק שיחות תמיכה רגשית אונליין בחינם לבני ובנות 18 ומעלה. אנו רואים חשיבות רבה במתן חוויית גלישה ושירות שוויוניים, מכובדים ונגישים לכלל הגולשים, ובכללם אנשים עם מוגבלות. [1] (https://ifeelyou.site/)\\n\\nמעמד האתר והתאמות נגישות\\n\\n• פטור מהנגשה מלאה: אתר IFeelYou מופעל כיוזמה התנדבותית ללא מטרות רווח וללא תמורה כספית (מחזור פעילות שנתי ממוצע הנמוך מ-100,000 ש\\\"ח), ועל כן הוא פטור מחובת הנגשה מלאה על פי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע\\\"ג–2013.\\n• התאמות שבוצעו באתר: למרות הפטור, הושקעו מאמצים להנגשת האתר באופן מיטבי:\\n\\t• קישור ייעודי ל\\\"דילוג לתוכן הראשי\\\" בראש העמוד.\\n\\t• מבנה כותרות היררכי וברור המקל על ניווט באמצעות קוראי מסך ומקלדת.\\n\\t• עיצוב רספונסיבי המותאם למחשבים, טאבלטים ומכשירים ניידים.\\n\\t• שימוש בניגודיות צבעים ברורה וטקסטים קריאים. [1] (https://ifeelyou.site/)\\n\\nסייגים לנגישות ותכנים חיצוניים\\n\\nהשירות באתר עושה שימוש ברכיבים טכנולוגיים חיצוניים, לרבות מערכת לקביעת מועדים, שיחות וידאו אונליין, ותזכורות הנשלחות באמצעות דוא\\\"ל ווואטסאפ, וכן קישורים לפודקאסטים ולקווי סיוע חיצוניים. ייתכן שחלק מרכיבי הצד השלישי הללו אינם מונגשים במלואם. נשמח לסייע לכל פונה שייתקל בקושי בקביעת שיחה או בשימוש באתר. [1] (https://ifeelyou.site/)\\n\\nהסדרי נגישות פיזיים\\n\\nפעילות המיזם והשיחות עם המטפלים המתנדבים מתקיימות באופן מקוון בלבד (בשיחת וידאו אונליין), ואין קבלת קהל פיזית. [1] (https://ifeelyou.site/)\\n\\nיצירת קשר ופניות בנושא נגישות\\n\\nאם נתקלתם בבעיית נגישות באתר, זקוקים לסיוע בתיאום שיחה או שיש לכם הצעה לשיפור הנגישות – נשמח שתפנו אלינו:\\n• איש קשר: צוות IFeelYou / רונית שמאי\\n• דוא\\\"ל: ronitshamay1@gmail.com\\n• טופס יצירת קשר: דרך עמוד \\\"צור קשר\\\" בתפריט התחתון של האתר [1] (https://ifeelyou.site/)\\nתאריך עדכון ההצהרה: 17/12/2026\\n", "url": "", "sort_order": 8, "is_published": true}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('PodcastEpisodes', '6b23c5d998ac1f9fa34b680f', '{"title": "אמונות – האם הן אמינות?", "description": "הפרק מציע כלים מעשיים כיצד לזהות ולסדוק אמונות מגבילות, ולאמץ במקומן אמונות חדשות ומקדמות.", "episode_label": "⭐ האזינו לפרק השלישי 🎧", "media_url": "https://youtu.be/PfTDXYil2Fk", "thumbnail_url": "", "order": 1}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('PodcastEpisodes', '6b23c5d998ac1f9fa34b6810', '{"title": "איך נולד מיזם IFeelYou בזמן המלחמה? (עם אביטל דמתי)", "description": "שיחה מיוחדת ומרגשת עם המנטור והמרצה שלי ל-NLP, אביטל דמתי – מרעיון ליזמות חברתית תוך 4 חודשים, על הקמת מרכז IFeelYou בזמן המלחמה והנתינה לקהילה.", "episode_label": "פרק שני 🎧", "media_url": "https://youtu.be/sZL1dXQgirs", "thumbnail_url": "", "order": 2}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('PodcastEpisodes', '6b23c5d998ac1f9fa34b6811', '{"title": "יהיה פה טוב יותר! – הפנתר הוורוד כמודל לחשיבה חיובית", "description": "פרק פתיחה בסדרת הפודקאסטים עם רונית שמאי ויעל אלון, המציג את הפנתר הוורוד כמודל לחשיבה חיובית והתמודדות עם אתגרים, ומציע ארבעה טיפים מעשיים בהשראתו.", "episode_label": "פרק ראשון 🎧", "media_url": "https://youtu.be/z1q_tcwNprg", "thumbnail_url": "", "order": 3}'::jsonb) on conflict (entity, id) do nothing;
+insert into public.entity_records (entity, id, data) values ('Settings', 'settings', '{"cancel_window_hours": 12, "min_lead_hours": 12, "max_days_ahead": 21, "session_minutes": 45, "buffer_minutes": 15, "match_window_days": 14, "block_days": 30, "record_expiry_days": 90, "current_terms_version": "1.0"}'::jsonb) on conflict (entity, id) do nothing;

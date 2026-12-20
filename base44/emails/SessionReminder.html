@@ -1,0 +1,38 @@
+<mjml>
+  <mj-head>
+    <mj-title>IFeelYou: תזכורת לפגישה {{lead}}</mj-title>
+    <mj-preview>{{when}} עם {{with_name}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Heebo, Arial, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 32px" />
+      <mj-text color="#1f2a2e" font-size="16px" line-height="1.65" padding="0" align="right" css-class="rtl" />
+      <mj-button background-color="#35636e" color="#ffffff" border-radius="0px" font-weight="600" inner-padding="14px 28px" align="right" />
+    </mj-attributes>
+    <mj-style>.rtl div { direction: rtl; text-align: right; }</mj-style>
+  </mj-head>
+  <mj-body background-color="#efede6">
+    <mj-section background-color="#35636e" padding="20px 32px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b0bfc172a4f9123a33e83b1/49f4377129586b61a6c21ac36da59013_logo.png" width="40px" align="right" padding="0 0 8px" alt="IFeelYou" />
+        <mj-text color="#ffffff" font-size="22px" font-weight="600">IFeelYou</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="32px 32px 8px">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="600">שלום {{first_name}}, הפגישה {{lead}}</mj-text>
+        <mj-text color="#57636b" padding-top="8px">{{when}} · 45 דקות עם {{with_name}}</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="16px 32px 32px">
+      <mj-column>
+        <mj-text>כדאי להתחבר כמה דקות לפני, ממקום שקט עם חיבור יציב. כפתור ההצטרפות מופיע בעמוד הפגישה.</mj-text>
+        <mj-button href="{{manage_url}}" padding-top="24px">לעמוד הפגישה</mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#efede6" padding="20px 32px">
+      <mj-column>
+        <mj-text color="#57636b" font-size="13px">במצב חירום: מד״א 101, ער״ן 1201.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

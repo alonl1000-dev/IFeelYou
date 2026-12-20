@@ -2,8 +2,15 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { render } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
+import { RateLimited, htmlToWhatsApp, sendWhatsApp } from "@/lib/email/whatsapp";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+// WasenderAPI account protection allows one message per 5 seconds, so a run sends a few and leaves the rest for the next one.
+const WHATSAPP_GAP_MS = 5500;
+const WHATSAPP_PER_RUN = 8;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Row = { id: string; to_user: string; kind: string; appointment_id: string | null; attempts: number };
 
@@ -28,12 +35,13 @@ export async function GET(req: Request) {
 
   let sent = 0;
   let skipped = 0;
+  let whatsappSent = 0;
   const failed: string[] = [];
   for (const row of (due ?? []) as Row[]) {
     try {
       const [{ data: user }, { data: profile }] = await Promise.all([
         db.auth.admin.getUserById(row.to_user),
-        db.from("profiles").select("full_name").eq("id", row.to_user).single(),
+        db.from("profiles").select("full_name, phone").eq("id", row.to_user).single(),
       ]);
       const email = user?.user?.email;
       let appt;
@@ -62,11 +70,21 @@ export async function GET(req: Request) {
         };
       }
       const msg = render(row.kind, { site, name: profile?.full_name ?? "", appt });
-      if (!email || !msg) throw new Error(!email ? "no email" : "no template");
-      await sendEmail(email, msg.subject, msg.html);
+      if (!msg) throw new Error("no template");
+      const phone = profile?.phone;
+      if (process.env.WASENDER_API_KEY && phone) {
+        if (whatsappSent >= WHATSAPP_PER_RUN) break;
+        if (whatsappSent > 0) await sleep(WHATSAPP_GAP_MS);
+        await sendWhatsApp(phone, htmlToWhatsApp(msg.subject, msg.html));
+        whatsappSent++;
+      } else {
+        if (!email) throw new Error("no email");
+        await sendEmail(email, msg.subject, msg.html);
+      }
       await db.from("email_outbox").update({ sent_at: new Date().toISOString(), attempts: row.attempts + 1 }).eq("id", row.id);
       sent++;
     } catch (e) {
+      if (e instanceof RateLimited) break; // not the message's fault: try again next run
       failed.push(row.id);
       await db.from("email_outbox").update({ attempts: row.attempts + 1, last_error: String(e).slice(0, 500) }).eq("id", row.id);
     }

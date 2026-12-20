@@ -1,0 +1,125 @@
+{
+  "name": "Appointment",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string"
+    },
+    "therapist_id": {
+      "type": "string"
+    },
+    "topic_id": {
+      "type": "string"
+    },
+    "intake_id": {
+      "type": "string"
+    },
+    "start_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "booked",
+        "confirmed",
+        "completed",
+        "cancelled_on_time",
+        "cancelled_late",
+        "no_show",
+        "pending_mark"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "green",
+        "gray",
+        "yellow",
+        "red",
+        "purple"
+      ],
+      "default": "booked"
+    },
+    "meet_link": {
+      "type": "string"
+    },
+    "google_event_id": {
+      "type": "string"
+    },
+    "booked_by": {
+      "type": "string",
+      "enum": [
+        "client",
+        "therapist",
+        "admin"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ]
+    },
+    "cancelled_by": {
+      "type": "string"
+    },
+    "cancelled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "client_confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reminder_24h_sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reminder_2h_sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "feedback_sent_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "client_id",
+    "therapist_id",
+    "start_at",
+    "end_at"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.client_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

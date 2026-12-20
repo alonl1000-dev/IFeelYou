@@ -1,0 +1,103 @@
+{
+  "name": "Intake",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string"
+    },
+    "topic_id": {
+      "type": "string"
+    },
+    "intensity": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "preferred_method_id": {
+      "type": "string"
+    },
+    "preferred_therapist_gender": {
+      "type": "string",
+      "enum": [
+        "any",
+        "male",
+        "female"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "pink"
+      ],
+      "default": "any"
+    },
+    "preferred_times": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "morning",
+          "afternoon",
+          "evening"
+        ]
+      }
+    },
+    "free_text": {
+      "type": "string",
+      "maxLength": 500,
+      "rls": {
+        "read": {
+          "data.client_id": "{{user.id}}"
+        }
+      }
+    },
+    "risk_flag": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "closed"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "client_id",
+    "topic_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.client_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

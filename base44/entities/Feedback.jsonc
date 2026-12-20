@@ -1,0 +1,74 @@
+{
+  "name": "Feedback",
+  "type": "object",
+  "properties": {
+    "appointment_id": {
+      "type": "string"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "therapist_id": {
+      "type": "string"
+    },
+    "satisfaction": {
+      "type": "string",
+      "enum": [
+        "very_satisfied",
+        "satisfied",
+        "unsatisfied"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red"
+      ],
+      "description": "\u05e9\u05d1\u05d9\u05e2\u05d5\u05ea \u05e8\u05e6\u05d5\u05df \u05de\u05d4\u05d8\u05d9\u05e4\u05d5\u05dc: \u05de\u05e8\u05d5\u05e6\u05d4 \u05de\u05d0\u05d5\u05d3 / \u05de\u05e8\u05d5\u05e6\u05d4 / \u05dc\u05d0 \u05de\u05e8\u05d5\u05e6\u05d4"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "comment": {
+      "type": "string"
+    },
+    "wants_another_session": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "appointment_id",
+    "rating"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.client_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+import { Outlet, createFileRoute } from "@tanstack/react-router";
+import Layout from "@/components/layout/Layout";
+
+export const Route = createFileRoute("/_site")({
+  component: () => (
+    <Layout>
+      <Outlet />
+    </Layout>
+  ),
+});
